@@ -6,6 +6,7 @@ release-test/
 
 alist-desktop/node_modules/
 alist-desktop/.yarn/install-state.gz
+alist-desktop/.yarn/releases/
 alist-desktop/dist/
 alist-desktop/src-tauri/target/
 alist-desktop/binaries/*

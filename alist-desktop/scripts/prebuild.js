@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { extractWindowsZip } from "./windows-archive.js";
 
 const execFileAsync = promisify(execFile);
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -161,12 +162,16 @@ async function installWinFspInstaller() {
 
 function downloadJson(url) {
   return new Promise((resolveJson, rejectJson) => {
+    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
     const request = get(
       url,
       {
         headers: {
           "User-Agent": "alist-desktop-prebuild",
           Accept: "application/vnd.github+json",
+          ...(new URL(url).hostname === "api.github.com" && token
+            ? { Authorization: `Bearer ${token}` }
+            : {}),
         },
       },
       (response) => {
@@ -247,18 +252,7 @@ async function extractArchive(archivePath, destination) {
   }
 
   if (archivePath.endsWith(".zip") && process.platform === "win32") {
-    await execFileAsync("powershell.exe", [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-Command",
-      "Expand-Archive",
-      "-LiteralPath",
-      archivePath,
-      "-DestinationPath",
-      destination,
-      "-Force",
-    ]);
+    await extractWindowsZip(archivePath, destination);
     return;
   }
 

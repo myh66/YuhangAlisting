@@ -55,6 +55,10 @@ jobs:
       - name: Build frontend
         run: yarn build
 
+      - name: Test Windows archive extraction
+        if: matrix.platform == 'windows-latest'
+        run: node --test scripts/windows-archive.test.js
+
       - name: Check Rust
         run: cargo check --manifest-path src-tauri/Cargo.toml
 
@@ -109,6 +113,8 @@ jobs:
         run: yarn install --immutable
 
       - name: Download sidecars
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: yarn prebuild --force
 
       - name: Build desktop bundles

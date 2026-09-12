@@ -46,6 +46,9 @@ testing, but it is not notarized by Apple.
 
 ## Local Smoke Test
 
+For the Windows x64 prerequisite check and PowerShell build script, see
+[Windows build instructions](WINDOWS.md).
+
 ```bash
 cd alist-desktop
 yarn install --immutable
